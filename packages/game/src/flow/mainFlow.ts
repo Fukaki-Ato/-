@@ -21,6 +21,7 @@ import { createStartScene } from './startScene.js';
 import { createAchievementsScene } from './achievementsScene.js';
 import { createAchievementTracker, trackLocalAchievementRun } from './achievementTracker.js';
 import type { AchievementApiLike } from './achievementApiCore.js';
+import type { EventApiLike } from './eventApiCore.js';
 import { TelemetryRecorder } from './telemetry.js';
 import { createSettingsScene, currentThemeId, pruneThemeSelection, themeMusic, volumePrefs, THEME_KEY } from './settingsScene.js';
 import { createRunnerScene } from '@tr/game/render/runnerScene.js';
@@ -53,6 +54,8 @@ export interface GameFlowDeps {
   trackRun?: RunSessionDeps['trackRun'];
   /** 成就 API（web 壳注入）：缺省＝成就页入口不亮（防死按钮）；run 局成就统计不受此项影响 */
   achievementsApi?: AchievementApiLike;
+  /** 长期活动 API（web 壳注入）：缺省＝活动页只显示本机签到（wx 侧接通前降级可用） */
+  eventsApi?: EventApiLike;
 }
 
 export interface GameFlow {
@@ -172,7 +175,7 @@ export function createGameFlow(deps: GameFlowDeps): GameFlow {
     },
     shop: shopScene,
     chest: chestScene,
-    events: createEventsScene({ adapter, views, content: () => content, goSelect: () => machine.go('select') }),
+    events: createEventsScene({ adapter, views, content: () => content, goSelect: () => machine.go('select'), eventsApi: deps.eventsApi }),
     settings: createSettingsScene({
       storage: adapter.storage, views, content: () => content,
       goSelect: () => machine.go('select'), stopDeathMusic: () => audio?.stopDeathMusic(),
