@@ -72,6 +72,7 @@ async function main(): Promise<void> {
     qa, // QA 口径位：?anim/?ui=demo 等纯演示局与任务门同源地关掉 run 局成就统计
     trackRun: missions.trackRun,
     achievementsApi: missions.achievementsApi,
+    eventsApi: missions.eventsApi,
     leaderboard: qa ? undefined : createLeaderboardClient(import.meta.env.BASE_URL),
   });
 

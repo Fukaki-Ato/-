@@ -264,9 +264,10 @@ test('登录签到：live 活动出日历，今天可领、其余天按状态展
   assert.equal(state.days[4].status, 'today', '开跑第 5 天');
   assert.equal(state.days[0].status, 'locked', '未领的过去天不补领');
   assert.equal(state.canClaim, true);
-  // draft 状态时无签到（原配置雷暴围城是 mode 型不参与）
+  // draft 状态时无签到（原配置雷暴围城是 mode 型不参与；常驻签到一并置 draft 验证空态）
   const draftContent = structuredClone(content);
   draftContent.events.items.find(i => i.id === 'event_week_login_nov').status = 'draft';
+  draftContent.events.items.find(i => i.id === 'event_checkin_forever').status = 'draft';
   assert.equal(signInState(s, draftContent, new Date()), null, 'draft 活动不出现签到入口');
 });
 
