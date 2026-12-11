@@ -25,13 +25,16 @@ export const FOV_GROUND = 55, FOV_AIR = 68;
 
 export interface CamTargets { camY: number; lookY: number; camZ: number; fov: number }
 
+/** 城市脉动专用地面机位：抬高后拉，保留前方赛道的同时把侧向剖面地铁纳入视野。 */
+const CUTAWAY_CAM_Y = 6.4, CUTAWAY_LOOK_Y = -1.8, CUTAWAY_CAM_Z = 10.8, CUTAWAY_FOV = 58;
+
 /**
  * 按角色高度 y 与是否空中，派生机位/注视点/纵深/视野目标（渲染层按 CAM_FOLLOW 平滑过渡）。
  * @param flip 反重力上下文（B-7，缺省 1=正常重力，既有调用/回归零改动）：flip=-1 时把
  *  地面/空中机位式照代 y 后绕天花板平面镜像——camY=ceilH−(y·比率+基座)、lookY 同理，
  *  相机落到下方仰视天花板上的倒挂角色；camZ/fov 不镜像（纵深与视野无上下语义）。
  */
-export function camTargets(y: number, airborne: boolean, flip: 1 | -1 = 1, ceilH = 0): CamTargets {
+export function camTargets(y: number, airborne: boolean, flip: 1 | -1 = 1, ceilH = 0, scenery?: string): CamTargets {
   if (flip === -1) {
     if (airborne) {
       return {
@@ -54,6 +57,14 @@ export function camTargets(y: number, airborne: boolean, flip: 1 | -1 = 1, ceilH
       lookY: y * LOOK_AIR_Y_RATIO + LOOK_AIR_Y_BASE,
       camZ: CAM_Z_AIR,
       fov: FOV_AIR,
+    };
+  }
+  if (scenery === 'cutaway') {
+    return {
+      camY: y * CAM_Y_RATIO_GROUND + CUTAWAY_CAM_Y,
+      lookY: y * CAM_Y_RATIO_GROUND + CUTAWAY_LOOK_Y,
+      camZ: CUTAWAY_CAM_Z,
+      fov: CUTAWAY_FOV,
     };
   }
   return {

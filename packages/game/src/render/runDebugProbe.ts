@@ -4,6 +4,7 @@
  * 只在 URL 带 ?debug 时安装，正式运行不产生任何全局变量；局结束时由 runnerScene.dispose 调用
  * uninstallRunProbe() 卸载，避免 __trRun 跨局残留。
  */
+import type * as THREE from 'three';
 import type { RunnerSim } from '@tr/game/core/sim/runnerSim.js';
 import type { createBurstPool } from './vfxBurst.js';
 import type { createCoinField } from './coinField.js';
@@ -21,6 +22,8 @@ export function installRunProbe(
   renderInfo: () => { calls: number; triangles: number } = () => ({ calls: -1, triangles: -1 }),
   /** 金币场实际绘制数（「跳跃顶点金币消失」类问题排查用；正式运行不影响逻辑） */
   coinField?: ReturnType<typeof createCoinField>,
+  scene?: THREE.Scene,
+  sceneCamera?: THREE.Camera,
 ) {
   const r2 = (v: number) => +v.toFixed(2);
   const fxOf = () => {
@@ -32,6 +35,8 @@ export function installRunProbe(
       coinPct: r2(f.coinPct), slideAddS: r2(f.slideAddS), buffPct: r2(f.buffPct), cdMul: r2(f.cooldownMul),
     };
   };
+  if (scene) (globalThis as Record<string, unknown>).__trScene = scene;
+  if (sceneCamera) (globalThis as Record<string, unknown>).__trCamera = sceneCamera;
   (globalThis as Record<string, unknown>).__trRun = {
     get state() {
       const s = sim.state;
@@ -55,7 +60,7 @@ export function installRunProbe(
       for (const c of sim.coinsArr) if (!c.taken && c.worldZ > s.distance && c.worldZ < s.distance + COIN_LOOKAHEAD_M) perLane[c.lane]++;
       return {
         obs: sim.obstacles.filter(o => !o.done && rel(o.worldZ) > 0 && rel(o.worldZ) < OBS_LOOKAHEAD_M)
-          .slice(0, 8).map(o => ({ lane: o.lane, z: r2(rel(o.worldZ)), cls: o.cls, zap: o.zap === true })),
+          .slice(0, 8).map(o => ({ ref: o.obsRef, lane: o.lane, z: r2(rel(o.worldZ)), cls: o.cls, zap: o.zap === true, active: o.active === true })),
         pk: sim.pickupsArr.filter(p => !p.taken && rel(p.worldZ) > 0 && rel(p.worldZ) < PICKUP_LOOKAHEAD_M)
           .slice(0, 3).map(p => ({ lane: p.lane, z: r2(rel(p.worldZ)), item: p.itemRef })),
         coinsAhead: perLane,
@@ -72,4 +77,6 @@ export function installRunProbe(
 /** 卸载探针：场景 dispose 时必须调用，否则 __trRun 会跨局存活并指向已销毁的 sim（审计 T9） */
 export function uninstallRunProbe(): void {
   delete (globalThis as Record<string, unknown>).__trRun;
+  delete (globalThis as Record<string, unknown>).__trScene;
+  delete (globalThis as Record<string, unknown>).__trCamera;
 }

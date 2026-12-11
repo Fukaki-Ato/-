@@ -43,6 +43,9 @@ export function buildObstacleEntity(def: NamedEntry, lane: number, worldZ: numbe
   if (def.rideTop === true) e.rideTop = true;
   if (typeof def.moveZ === 'number' && Number.isFinite(def.moveZ) && def.moveZ !== 0) e.moveZ = def.moveZ;
   if (def.zap === true) e.zap = true;
+  if (def.onHit === 'stumble' || def.onHit === 'fall') e.onHit = def.onHit;
+  const traffic = def.traffic as Record<string, unknown> | undefined;
+  if (traffic?.role === 'walker' || traffic?.role === 'car') e.traffic = { role: traffic.role };
   if (typeof def.bounceVY === 'number' && def.bounceVY > 0) e.bounceVY = def.bounceVY;
   if (typeof def.launchVY === 'number' && def.launchVY > 0) e.launchVY = def.launchVY;
   const lz = def.laser as Record<string, unknown> | undefined;

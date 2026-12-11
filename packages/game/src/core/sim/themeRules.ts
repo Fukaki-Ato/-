@@ -18,5 +18,11 @@ export function contentForRunTheme(content: GameContent, themeId?: string): Game
   else if (scenery === 'titan') obstacles.crossings = crossings?.rib ? { rib: crossings.rib } : undefined;
   else delete obstacles.crossings;
   if (scenery !== 'stormspire') { delete obstacles.warp; delete obstacles.coinRain; delete obstacles.lowGrav; }
-  return { ...content, obstacles };
+  const patterns = obstacles.patterns.filter(pattern => !pattern.themes?.length || pattern.themes.includes(id ?? ''));
+  const patternIds = new Set(patterns.map(pattern => pattern.id));
+  const difficultyCurve = obstacles.difficultyCurve.map(band => ({
+    ...band,
+    poolWeights: Object.fromEntries(Object.entries(band.poolWeights).filter(([patternId]) => patternIds.has(patternId))),
+  }));
+  return { ...content, obstacles: { ...obstacles, patterns, difficultyCurve } };
 }

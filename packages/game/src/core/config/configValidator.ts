@@ -41,6 +41,11 @@ export function validateFile(name: string, data: unknown): string[] {
     if (!Array.isArray(file.patterns)) errors.push('obstacles: 缺少 patterns 数组');
     if (!Array.isArray(file.difficultyCurve)) errors.push('obstacles: 缺少 difficultyCurve 数组');
     const obsIds = collectIds(file.defs ?? [], 'obs_', errors, 'obstacles.defs');
+    for (const def of file.defs ?? []) {
+      if (def.onHit !== undefined && def.onHit !== 'stumble' && def.onHit !== 'fall') errors.push(`${def.id}.onHit: 不支持 -> ${String(def.onHit)}`);
+      const role = (def.traffic as { role?: unknown } | undefined)?.role;
+      if (def.traffic !== undefined && role !== 'walker' && role !== 'car') errors.push(`${def.id}.traffic.role: 不支持 -> ${String(role)}`);
+    }
     for (const pat of file.patterns ?? []) {
       if (!pat.id?.startsWith('pat_')) errors.push(`obstacles.patterns: id 前缀应为 pat_（${pat.id}）`);
       for (const cell of pat.cells ?? []) {
@@ -214,6 +219,10 @@ export function validateRefs(content: GameContent): string[] {
     } else if (unlock.type !== 'free') {
       errors.push(`${entry.id}.unlock: 未知的 type -> ${String(unlock.type)}`);
     }
+  }
+  // 城市模板只能引用存在的主题；普通模板无 themes 时保持全主题可用。
+  for (const pattern of content.obstacles.patterns ?? []) {
+    for (const themeId of pattern.themes ?? []) need(pattern.id, themeId, themes, 'themes[]');
   }
   // dropTable 权重键必须指向 pickup 道具
   for (const key of Object.keys(content.obstacles.dropTable?.weights ?? {})) need('obstacles.dropTable', key, items, 'dropTable.weights');

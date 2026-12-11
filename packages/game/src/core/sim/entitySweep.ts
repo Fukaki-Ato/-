@@ -12,7 +12,7 @@ import { STEP_DT } from './simTypes.js';
 /** 移动体须遵守反重力和隧道净空，在边界消散。 */
 export function advanceMovingObstacles(obstacles: ObstacleEntity[], zones: Zone[], nowT: number, warps?: WarpSeg[]): void {
   for (const o of obstacles) {
-    if (!o.moveZ || o.done) continue;
+    if (!o.moveZ || o.done || (o.traffic && !o.active)) continue;
     o.worldZ += o.moveZ * STEP_DT;
     if (skipCell(zones, o.worldZ, o.cls) || (warps && inWarpClear(warps, o.worldZ))) {
       o.done = true; o.passed = true; o.clearT = nowT; continue;

@@ -6,6 +6,7 @@
   "description": "网页运行入口（Vite）。",
   "scripts": {
     "dev": "vite",
+    "dev:cutaway": "vite --open /cutaway.html",
     "build": "vite build",
     "preview": "vite preview"
   },

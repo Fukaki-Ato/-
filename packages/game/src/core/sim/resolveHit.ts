@@ -39,6 +39,20 @@ export function resolveHit(o: ObstacleEntity, d: HitCtx): void {
     events.push({ type: 'protected' });
     return;
   }
+  if (o.onHit === 'stumble') {
+    s.stunT = Math.max(s.stunT, d.hitStunS * 1.25);
+    s.invulnT = d.invulnS;
+    events.push({ type: 'hit', kind: 'stumble', lane: o.lane, worldZ: o.worldZ });
+    return;
+  }
+  if (o.onHit === 'fall') {
+    s.hits++;
+    s.stunT = d.hitStunS;
+    s.invulnT = d.invulnS;
+    s.alive = false;
+    events.push({ type: 'death', cause: 'fall', lane: o.lane, worldZ: o.worldZ });
+    return;
+  }
   if (o.zap === true) { zapShock(o, d); return; }
   // 护盾层优先（docs/01 §5：抵挡 1 次碰撞），其次滑板护甲
   if (fx.shieldLayers > 0) {

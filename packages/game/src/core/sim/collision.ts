@@ -27,6 +27,7 @@ export function laserOn(cfg: { onS: number; offS: number; phase: number }, t: nu
  *  防呆：swing 字段非法（NaN/非正周期）或角色时间异常时按车道中心处理，绝不返回 NaN。 */
 export function obstacleX(o: ObstacleEntity, t: number, laneWidth: number): number {
   const center = o.lane * laneWidth;
+  if (o.traffic?.role === 'walker' && !o.active) return center + (o.motion?.xSweepM ?? 0) * 0.5;
   const mo = o.motion;
   const sw = o.swing;
   let x = center;
@@ -60,6 +61,7 @@ export function lateralGap(o: ObstacleEntity, s: RunnerState, laneWidth: number)
 
 /** 是否算一次惊险擦身（掠过但几乎贴上） */
 export function isNearMiss(o: ObstacleEntity, s: RunnerState, laneWidth: number): boolean {
+  if (o.traffic && !o.active) return false;
   const gap = lateralGap(o, s, laneWidth);
   return gap > 0 && gap < NEAR_MISS_M;
 }
@@ -87,6 +89,7 @@ export interface FlipCtx { flip: 1 | -1; ceilH: number }
  *    矮个角色（char_mambo 1.19 < BAR_BOTTOM 1.2）可不滑铲直接钻过；缺省 STAND_H=1.7 保持老角色行为。
  *  @param flip 反重力上下文（B-4，可省略=正常重力）：倒挂时高度取镜像 yEff=ceilH−s.y。 */
 export function hitsRunner(o: ObstacleEntity, s: RunnerState, laneWidth: number, clearance: number = STAND_H, flip?: FlipCtx): boolean {
+  if (o.traffic && !o.active) return false;
   if (lateralGap(o, s, laneWidth) > 0) return false;
   // 防呆：配置脏数据（NaN/非正）回落标准身高，绝不让碰撞判定因一个坏字段失效
   const standH = Number.isFinite(clearance) && clearance > 0 ? clearance : STAND_H;
@@ -117,7 +120,7 @@ export function safestLane(
   const blocked = (lane: number) => {
     let n = 0;
     for (const o of obstacles) {
-      if (o.done || o.lane !== lane) continue;
+      if (o.done || o.lane !== lane || (o.traffic && !o.active)) continue;
       const z = o.worldZ - s.distance;
       if (z > AVOID_MIN_Z && z < lookaheadM) n++;
     }

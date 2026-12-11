@@ -9,8 +9,8 @@ import { createStormspireObstacleSkin, SKIN_CLASSES, type SkinCalibration } from
 import { createTitanObstacleSkin } from './titan/obstacleSkin.js';
 import { createForgeheartObstacleSkin } from './forgeheart/obstacleSkin.js';
 import { createLibraryObstacleSkin } from './library/obstacleSkin.js';
+import { createCutawayObstacleSkin } from './cutaway/obstacleSkin.js';
 import { applyWorldBend } from './stormspire/worldBend.js';
-
 /** 障碍配色（docs/05 §2：敌对品红/警示黄，可交互蓝青） */
 const OBS_COLOR: Record<string, number> = { low: 0xd9a24a, high: 0x7fd1ff, full: 0xff5fa2, vehicle: 0x4a6fd9, hazard: 0xb48cff, moving: 0xff5fa2, step: 0x9fd8ff };
 const OBS_MAX = 40, CLOUD_MAX = 12;
@@ -35,9 +35,9 @@ const RAMP_COLOR = 0x9fd8ff;
 const POSTER_FRONT = 0.012;
 
 /** 皮肤工厂同构签名：与 stormspire/obstacleSkin.ts 的工厂逐字对齐（titan 皮同构实现） */
-type SkinFactory = (scene: THREE.Scene, boxGeo: THREE.BufferGeometry, cal: SkinCalibration) => ReturnType<typeof createStormspireObstacleSkin> & { /** 该皮肤是否接管 zap（闪电圈）；未声明的皮肤 zap 走默认盘 */ zapSkin?: boolean };
+type SkinFactory = (scene: THREE.Scene, boxGeo: THREE.BufferGeometry, cal: SkinCalibration) => ReturnType<typeof createStormspireObstacleSkin> & { /** 该皮肤是否接管 zap（闪电圈）；未声明的皮肤 zap 走默认盘 */ zapSkin?: boolean; handles?: (o: ObstacleEntity) => boolean };
 /** 皮肤门控提表（titan-brief §10.0-2）：登记已实现皮肤的主题；zap/step 默认盘全主题一致；表外主题 skin 恒 null */
-const SKIN_BY_SCENERY: Record<string, SkinFactory> = { stormspire: createStormspireObstacleSkin, titan: createTitanObstacleSkin, forgeheart: createForgeheartObstacleSkin, library: createLibraryObstacleSkin };
+const SKIN_BY_SCENERY: Record<string, SkinFactory> = { stormspire: createStormspireObstacleSkin, titan: createTitanObstacleSkin, forgeheart: createForgeheartObstacleSkin, library: createLibraryObstacleSkin, cutaway: createCutawayObstacleSkin };
 
 /** 单位斜坡几何（沿 +z 为坡底/玩家侧，-z 为坡顶/火车侧；y 0→1 线性升高；与 core/sim movement.supportHeight 的 step 截面同源，末端平顶另用盒体拼，见 update） */
 function createRampGeometry(): THREE.BufferGeometry {
@@ -164,7 +164,7 @@ export function createObstacleLayer(scene: THREE.Scene, laneWidth: number, scene
         // moving（摆锤/挡板）横摆位置与 core 判定同源（obstacleX：含「不得扫出路面」限幅与脏数据防呆）
         const ox = o.cls === 'moving' ? obstacleX(o, t, laneWidth) : o.lane * laneWidth;
         // 皮肤：六类换皮。zap 走默认盘，但声明 zapSkin 的皮肤（forgeheart 灼痕盘）也接；未声明者（stormspire/titan）逐字节不变
-        const skinned = skin !== null && o.cls !== 'step' && SKIN_CLASSES.has(o.cls)
+        const skinned = skin !== null && o.cls !== 'step' && (skin.handles?.(o) ?? SKIN_CLASSES.has(o.cls))
           && (!isZap || skin.zapSkin === true);
         /** 正面海报（广告墙竖版图 / 矮障·横杆·车头的方版图）；不挂或宿主未注入时为 null ⇒ 纯色挡板 */
         const slot = pickPoster(o);
@@ -203,7 +203,7 @@ export function createObstacleLayer(scene: THREE.Scene, laneWidth: number, scene
           pmat.opacity = op * (1 - sink);
         }
         const band = u.band;
-        band.visible = o.cls === 'hazard' && !isZap; // 普通电弧地面的可跳高度提示；zap 有专属电光
+        band.visible = o.cls === 'hazard' && !isZap && !skinned; // 普通电弧地面提示；井盖等换皮危险不残留紫光
         if (band.visible) { // 电弧光带：0.35m 高，缓慢闪烁提示可跳高度
           band.scale.set(o.w, HAZARD_BAND_H, o.d);
           band.position.set(ox, HAZARD_BAND_H / 2 - sinkY, z);
@@ -241,7 +241,7 @@ export function createObstacleLayer(scene: THREE.Scene, laneWidth: number, scene
             post.position.set(ox + (pi === 0 ? -1 : 1) * (o.w / 2 - 0.07), o.h / 2 - sinkY, z);
           }
         }
-        if (skin !== null && skinned) skin.emit(o, ox, z, sinkY); // 雷脊：写本障碍的皮肤实例（判定位姿复用）
+        if (skin !== null && skinned) skin.emit(o, ox, z, sinkY, t); // 写本障碍的皮肤实例（判定位姿复用）
       }
       for (; i < OBS_MAX; i++) hideUnit(units[i]);
       if (skin) skin.endFrame(); // 收尾：按写满的实例数定 count 与可见性（≤7 条新增 draw call）

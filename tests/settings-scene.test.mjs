@@ -24,10 +24,10 @@ const W = 800, H = 720; // 7 主题后设置页内容长于 600：sfx 滑条被�
 
 const readConfig = name => JSON.parse(readFileSync(join(root, 'config', `${name}.json`), 'utf8'));
 
-test('当前主题配置让设置页提供白日海景、雨夜便利店、黄昏渔港、天穹雷脊、沉眠泰坦、熔炉巨兽与失重图书馆', () => {
+test('当前主题配置让设置页提供八个场景，包括城市脉动', () => {
   const options = themeOptions({ themes: readConfig('themes') });
-  assert.deepEqual(options.map(option => option.id), ['theme_seaside_day', 'theme_rain_konbini', 'theme_dusk_harbor', 'theme_stormspire', 'theme_titan', 'theme_forgeheart', 'theme_library']);
-  assert.deepEqual(options.map(option => option.name), ['白日海景', '雨夜便利店', '黄昏渔港', '天穹雷脊', '沉眠泰坦', '熔炉巨兽', '失重图书馆']);
+  assert.deepEqual(options.map(option => option.id), ['theme_seaside_day', 'theme_rain_konbini', 'theme_dusk_harbor', 'theme_stormspire', 'theme_titan', 'theme_forgeheart', 'theme_library', 'theme_city_cutaway']);
+  assert.deepEqual(options.map(option => option.name), ['白日海景', '雨夜便利店', '黄昏渔港', '天穹雷脊', '沉眠泰坦', '熔炉巨兽', '失重图书馆', '城市脉动']);
 
   const glyphs = new Set(JSON.parse(readFileSync(join(root, 'assets/fonts/cjk.metrics.json'), 'utf8')).glyphs.map(g => g.char));
   for (const label of [...options.map(option => option.name), '龙']) {
@@ -35,11 +35,13 @@ test('当前主题配置让设置页提供白日海景、雨夜便利店、黄�
   }
 });
 
-/** 真实配置 + 追加一条演示主题（测试内构造，不改仓库配置）：让「切换场景」至少有两个可选 */
+/** 真实配置 + 一条演示主题（测试内构造，不改仓库配置）：保持 8 条，避免测试视口外点击。 */
 function themesWithDemo() {
   const themes = readConfig('themes');
   const base = themes.items[0];
-  themes.items = [...themes.items, { ...base, id: 'theme_demo_night', name: { 'zh-CN': '演示夜景' } }];
+  themes.items = themes.items.map((theme, index) => index === 6
+    ? { ...base, id: 'theme_demo_night', name: { 'zh-CN': '演示夜景' } }
+    : theme);
   return themes;
 }
 

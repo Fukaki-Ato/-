@@ -101,9 +101,9 @@ test('canvas shop shows catalog, prices, availability, working category and page
   let visible = labels(host);
   assert.ok(visible.includes('商店'));
   assert.ok(visible.some(text => text.includes('余额：金币 100')), 'wallet line visible');
-  // 默认分类=场景：保留七场景，只对 #58 显式定价的三张卡开放购买。
+  // 默认分类=场景：保留八场景，只对显式定价的场景卡开放购买。
   const sceneListings = catalog.filter(listing => listing.kind === 'theme');
-  assert.equal(sceneListings.length, 7, 'all published scene content remains listed');
+  assert.equal(sceneListings.length, 8, 'all published scene content remains listed');
   const pricedIds = new Set(content.themes.items.filter(theme => theme.price).map(theme => theme.id));
   assert.ok(sceneListings.filter(listing => pricedIds.has(listing.refId))
     .every(listing => listing.availability === 'purchasable'), 'explicitly priced scenes keep a purchase entry');
@@ -291,7 +291,7 @@ test('canvas shop unlocks scenes and characters with confirm flow', async () => 
   const coinChar = catalog.find(listing => listing.kind === 'character' && listing.refId === 'char_ama');
   const eventChar = catalog.find(listing => listing.kind === 'character' && listing.refId === 'char_bolt');
   assert.ok(liveScene && coinChar && eventChar, 'scene and character cards exist');
-  assert.equal(catalog.filter(listing => listing.kind === 'theme' && listing.availability === 'purchasable').length, 3,
+  assert.equal(catalog.filter(listing => listing.kind === 'theme' && listing.availability === 'purchasable').length, 4,
     'only explicitly priced scenes need a purchase entry');
   const host = makeHost();
   const views = createOverlayViews({ host });

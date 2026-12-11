@@ -29,10 +29,10 @@ export interface ObstacleEntity {
   bounceVY?: number;   // M7a 弹跳垫：踩中弹起速度
   launchVY?: number;  // M7b 发射台：坡末端弹射速度
   laserCfg?: { onS: number; offS: number; phase: number }; // M7b 激光：on/off 周期
+  traffic?: { role: 'walker' | 'car' }; active?: boolean; launched?: boolean; activeT?: number; onHit?: 'stumble' | 'fall'; // 城市路口：启动前不碰撞、不移动；命中可跌倒/坠落
 }
 
 export interface CoinEntity { lane: number; worldZ: number; y?: number; flight?: true; taken?: boolean; passed?: boolean; chain?: number; takenAt?: number }
-
 /** 云团：纯视觉实体（位置由生成器管理，渲染层负责穿云特效与消散） */
 export interface CloudEntity { worldZ: number; x: number; y: number }
 
@@ -40,7 +40,7 @@ export interface CloudEntity { worldZ: number; x: number; y: number }
 export interface PickupEntity { itemRef: string; lane: number; worldZ: number; taken?: boolean; passed?: boolean }
 
 interface PatternCell { segment: number; lane: number; offsetM: number; obsRef?: string; coins?: number; surface?: string; laser?: { phase: number } }
-interface Pattern { id: string; minDifficulty: number; weight: number; lengthSegments: number; cells: PatternCell[]; guarantee?: { safeLanePattern: number[] } }
+interface Pattern { id: string; minDifficulty: number; weight: number; lengthSegments: number; cells: PatternCell[]; guarantee?: { safeLanePattern: number[] }; themes?: string[] }
 
 export class TrackGen {
   /** 生成推进线：已把赛道铺到了多少米 */

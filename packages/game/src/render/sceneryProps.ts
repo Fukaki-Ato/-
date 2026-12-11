@@ -17,6 +17,7 @@ import { createStormspireProps } from './stormspire/stormspireProps.js';
 import { createTitanProps } from './titan/titanProps.js';
 import { createForgeheartProps } from './forgeheart/forgeheartProps.js';
 import { createLibraryProps } from './library/libraryProps.js';
+import { createCutawayProps } from './cutaway/cutawayProps.js';
 import { applyWorldBend } from './stormspire/worldBend.js';
 
 /** 回收周期（米），与跑道长度同量级；出画即绕回远处 */
@@ -215,6 +216,7 @@ const SCENERY_SETS: Record<string, SceneFactory> = {
   titan: createTitanProps,
   forgeheart: createForgeheartProps,
   library: createLibraryProps,
+  cutaway: createCutawayProps,
 };
 
 export interface SceneryCtx { crossings?: readonly { kind: string; lane: number; worldZ: number; done?: boolean }[] }

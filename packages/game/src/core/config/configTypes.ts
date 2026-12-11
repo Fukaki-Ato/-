@@ -34,7 +34,7 @@ export interface ObstaclesFile {
   defs: NamedEntry[];
   patterns: Array<{ id: string; minDifficulty: number; weight: number; lengthSegments: number;
     cells: Array<{ segment: number; lane: number; offsetM: number; obsRef?: string; coins?: number; surface?: string; pickupRef?: string; laser?: { phase: number } }>;
-    guarantee?: { safeLanePattern: number[] } }>;
+    guarantee?: { safeLanePattern: number[] }; themes?: string[] }>;
   difficultyCurve: Array<{ by: number; poolWeights: Record<string, number>; coinDensity: number; pickupRate: number }>;
   dropTable: { pickupBoxRatePerSeg: number; weights: Record<string, number> };
   tideAware?: { lowMax: number; coinCount: number };

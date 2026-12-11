@@ -1,8 +1,8 @@
 {
   "$schema": "../schema/config.schema.json#/themes",
-  "configVersion": "2.2.1",
+  "configVersion": "2.3.0",
   "minEngineVersion": "1.0.0",
-  "updatedAt": "2026-11-14",
+  "updatedAt": "2026-12-10",
   "items": [
     {
       "id": "theme_seaside_day", "status": "live", "price": { "coin": 1000 },
@@ -134,6 +134,24 @@
       "vfxTint": "#FFB65C",
       "versions": [
         { "ver": "1.0.0", "date": "2026-11-09", "change": "第七个跑酷场景：失重图书馆（Phase A 平面版，docs/scenes/library-brief.md）。墨海上的缄默书城：书塔暗面墨青/书页陈纸米/蜡封红结构色/烛光琥珀唯一发光色，墨海条+墨雾带+书页风暴三层 1060 片+光尘 600+涟漪，三档书塔四态+摊开书岛+倒挂书山，万卷塔层带剪影+三片公转顶盖+悬索书梯+蜡封拱门×8+反重力书阁视觉隧道（真反重力 Phase B），纸鹤 3 群穿塔缝+墨渊鲸半沉剪影，障碍皮肤六类（vehicle=巨型对开本典籍保 rideTop）" }
+      ]
+    },
+    {
+      "id": "theme_city_cutaway", "status": "live", "price": { "coin": 1000 },
+      "name": { "zh-CN": "城市脉动" },
+      "sky": { "shader": "thunder_sky", "baseColor": "#0B1320", "flashColor": "#FFD29A", "flashEveryS": [9999, 9999] },
+      "fog": { "color": "#101C2A", "density": 0.012 },
+      "track": { "railMat": "mat_cutaway_rail", "groundTiles": ["tile_cutaway_a"] },
+      "props": [],
+      "scenery": "cutaway",
+      "groundColor": "#232A31",
+      "lighting": { "hemiSky": "#6F9FBD", "hemiGround": "#24170F", "hemiIntensity": 0.9, "key": "#FFD2A1", "keyIntensity": 1.45 },
+      "grade": { "vignette": 0.22, "grain": 0.02, "bloom": 0.3, "vignetteBoost": 0.1, "saturationBoost": 0.1, "bloomBoost": 0.14 },
+      "features": { "wetRoad": true },
+      "music": "assets/audio/bgm/run.mp3", "sfxSet": "city",
+      "vfxTint": "#9FDCFF",
+      "versions": [
+        { "ver": "1.0.0", "date": "2026-12-10", "change": "第八个跑酷场景：城市脉动。把城市剖面微缩景观转译为三车道追背视角：左右交替的高架街道剖面模块，近景人行道与临街建筑，侧面露出站厅、站台、自动阶梯、双层地铁与管道；侧行道路有巴士和信号灯，站台与行人持续循环。动态交通只作环境表现，不进入碰撞判定" }
       ]
     }
   ]

@@ -80,6 +80,12 @@ export default defineConfig({
   },
   build: {
     target: 'es2021',
+    rollupOptions: {
+      input: {
+        main: fileURLToPath(new URL('./index.html', import.meta.url)),
+        cutaway: fileURLToPath(new URL('./cutaway.html', import.meta.url)),
+      },
+    },
     // sourcemap 默认关闭（审查 W-5：正式部署不发布源码映射）；需要排查线上问题时 TR_WEB_SOURCEMAP=1 显式开
     sourcemap: process.env.TR_WEB_SOURCEMAP === '1',
   },
