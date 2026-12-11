@@ -50,6 +50,12 @@ export class MissionStore {
         achievement_id TEXT NOT NULL, claimed_at INTEGER NOT NULL,
         PRIMARY KEY(user_id, achievement_id)
       );
+      CREATE TABLE IF NOT EXISTS event_progress (
+        user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        event_id TEXT NOT NULL, period_id TEXT NOT NULL,
+        progress_json TEXT NOT NULL DEFAULT '{}', claimed_json TEXT NOT NULL DEFAULT '{}',
+        PRIMARY KEY(user_id, event_id, period_id)
+      );
     `);
     // 旧行保留 NULL：无装备、主题走默认；迁移失败需在启动时暴露。
     const columns = new Set(this.db.prepare('PRAGMA table_info(runs)').all().map(column => column.name));
@@ -88,6 +94,12 @@ export class MissionStore {
       claims: this.db.prepare('SELECT achievement_id FROM achievement_claims WHERE user_id = ?'),
       addClaim: this.db.prepare(`INSERT OR IGNORE INTO achievement_claims(user_id, achievement_id, claimed_at)
         VALUES(?, ?, ?)`),
+      addEventPeriod: this.db.prepare(`INSERT OR IGNORE INTO event_progress(user_id, event_id, period_id)
+        VALUES(?, ?, ?)`),
+      eventPeriod: this.db.prepare(`SELECT progress_json, claimed_json
+        FROM event_progress WHERE user_id = ? AND event_id = ? AND period_id = ?`),
+      saveEventPeriod: this.db.prepare(`UPDATE event_progress SET progress_json = ?, claimed_json = ?
+        WHERE user_id = ? AND event_id = ? AND period_id = ?`),
       countOpen: this.db.prepare(`SELECT COUNT(*) AS count FROM runs WHERE user_id = ? AND status = 'open' AND started_at >= ?`),
       run: this.db.prepare('SELECT * FROM runs WHERE id = ? AND user_id = ?'),
       finishRun: this.db.prepare(`UPDATE runs SET status = 'finished', finished_at = ?,
@@ -104,6 +116,7 @@ export class MissionStore {
         AND NOT EXISTS (SELECT 1 FROM mission_periods WHERE user_id = users.id
           AND (progress_json != '{}' OR claimed_json != '{}'))
         AND NOT EXISTS (SELECT 1 FROM weekly_characters WHERE user_id = users.id)
+        AND NOT EXISTS (SELECT 1 FROM event_progress WHERE user_id = users.id)
         AND NOT EXISTS (SELECT 1 FROM achievement_stats WHERE user_id = users.id)`),
     };
   }
@@ -160,6 +173,20 @@ export class MissionStore {
   addStat(userId, stat, value) { this.statements.addStat.run(userId, stat, value); }
   bestStat(userId, stat, value) { this.statements.bestStat.run(userId, stat, value); }
   addClaim(userId, achievementId, claimedAt) { this.statements.addClaim.run(userId, achievementId, claimedAt); }
+  /** 活动期次（event-service 专用）：行惰性创建（INSERT OR IGNORE），读不到返回 null 而非抛错 */
+  ensureEventPeriod(userId, eventId, periodId) {
+    this.statements.addEventPeriod.run(userId, eventId, periodId);
+    return this.getEventPeriod(userId, eventId, periodId);
+  }
+  getEventPeriod(userId, eventId, periodId) {
+    const row = this.statements.eventPeriod.get(userId, eventId, periodId);
+    if (!row) return null;
+    return { progress: JSON.parse(row.progress_json), claimed: JSON.parse(row.claimed_json) };
+  }
+  saveEventPeriod(userId, eventId, periodId, progress, claimed) {
+    this.statements.saveEventPeriod.run(JSON.stringify(progress), JSON.stringify(claimed),
+      userId, eventId, periodId);
+  }
   createRun(run) {
     this.statements.addRun.run(run.id, run.userId, run.startedAt, run.dailyId, run.weeklyId, run.seed, run.charId,
       run.items?.length ? JSON.stringify(run.items) : null, run.themeId ?? null, run.rulesId ?? null);

@@ -1,68 +1,315 @@
-/* 活动签到页：纵向日历行，今天高亮、已领取弱化 */
+/* 活动中心：海滨配色（奶油卡面/珊瑚主按钮/青绿徽章/金色进度），
+   签到印章墙 + 挑战进度卡；动效克制（今日章脉动、可领微光），尊重减弱动态偏好。 */
 .tr-events-overlay .events-list {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 14px;
   flex: 1;
   overflow-y: auto;
+  padding-bottom: 8px;
 }
 
-.events-title {
-  margin: 0 0 2px;
-  font-size: 18px;
+.events-feedback {
+  display: none;
+  margin: 4px 0 0;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: #fff3cd;
+  color: #8a6d1a;
+  font-size: 12px;
   text-align: center;
-  color: #ffe9a0;
 }
 
-.events-day {
+.events-feedback.is-visible {
+  display: block;
+}
+
+/* ---- 活动卡头：图标 + 名称 + 徽章 ---- */
+.event-checkin,
+.event-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+}
+
+.event-head {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 10px 12px;
 }
 
-.events-day.is-today {
-  outline: 2px solid #ffd76a;
+.event-head img {
+  width: 34px;
+  height: 34px;
+  flex: none;
 }
 
-.events-day.is-claimed {
-  opacity: 0.55;
+.event-titles {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
 }
 
-.events-day-index {
+.event-name {
+  font-size: 17px;
+  color: #23404f;
+}
+
+.event-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.event-cycle {
+  font-size: 12px;
+  color: #5f7d8c;
+}
+
+.event-badge {
+  font-size: 11px;
   font-weight: 700;
-  min-width: 4.5em;
+  padding: 2px 8px;
+  border-radius: 999px;
+  letter-spacing: 0.04em;
 }
 
-.events-day-reward {
-  flex: 1;
+.event-badge.is-forever {
+  background: #d9f3ee;
+  color: #1c8a7e;
 }
 
-.events-day-state {
-  font-size: 12px;
-  color: #9fd8ff;
+.event-badge.is-limited {
+  background: #ffe0d6;
+  color: #c2502e;
 }
 
-.events-empty {
-  padding: 18px;
+/* ---- 签到印章墙：4 列章格，今天脉动、已领盖章 ---- */
+.checkin-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.checkin-chip {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 4px;
+  border-radius: 12px;
+  background: #fff9e9;
+  border: 2px solid #e3d3ac;
   text-align: center;
 }
 
-.events-hint {
-  margin: 6px 0 0;
-  min-height: 1.4em;
+.checkin-day {
+  font-size: 11px;
+  font-weight: 700;
+  color: #5f7d8c;
+}
+
+.checkin-reward {
+  font-size: 11px;
+  color: #23404f;
+}
+
+.checkin-stamp {
+  position: absolute;
+  right: 4px;
+  top: 2px;
+  font-size: 13px;
+  font-weight: 800;
+  color: #ff826b;
+  transform: rotate(-12deg);
+}
+
+.checkin-chip.is-claimed {
+  opacity: 0.55;
+  border-color: #b9d8cd;
+  background: #eef7ef;
+}
+
+.checkin-chip.is-today {
+  border-color: #ff826b;
+  background: #fff1e3;
+  animation: checkin-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes checkin-pulse {
+
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 #ff826b55;
+  }
+
+  50% {
+    box-shadow: 0 0 0 6px #ff826b22;
+  }
+}
+
+/* ---- 挑战任务行：进度条 + 领取 ---- */
+.mission-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mission-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  border-radius: 12px;
+  background: #fff9e9;
+  border: 2px solid #e3d3ac;
+}
+
+.mission-row.is-claimed {
+  opacity: 0.6;
+}
+
+.mission-row.is-claiming {
+  opacity: 0.75;
+}
+
+.mission-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mission-title {
+  font-size: 13px;
+  color: #23404f;
+  min-width: 0;
+}
+
+.mission-reward {
+  flex: none;
   font-size: 12px;
-  color: #9fb8d8;
-  text-align: center;
+  font-weight: 700;
+  color: #b4701a;
+}
+
+.mission-bar {
+  height: 10px;
+  border-radius: 999px;
+  background: #e8edda;
+  overflow: hidden;
+}
+
+.mission-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #71d6d2, #ffbb59);
+  transition: width 0.5s ease;
+}
+
+.mission-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mission-progress {
+  font-size: 12px;
+  color: #5f7d8c;
+  font-variant-numeric: tabular-nums;
+}
+
+.mission-state {
+  font-size: 12px;
+  color: #5f7d8c;
+}
+
+.mission-state.is-done {
+  color: #1c8a7e;
+  font-weight: 700;
+}
+
+.mission-claim {
+  font-size: 13px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ffbb59, #ff826b);
+  color: #fff;
+  border: none;
+  box-shadow: 0 2px 0 #c2502e55;
+  animation: claim-glow 1.4s ease-in-out infinite;
+}
+
+@keyframes claim-glow {
+
+  0%,
+  100% {
+    filter: brightness(1);
+  }
+
+  50% {
+    filter: brightness(1.12);
+  }
+}
+
+/* ---- 签到领取按钮 ---- */
+.event-foot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
 }
 
 .events-claim {
-  align-self: center;
-  margin-top: 10px;
   font-size: 15px;
-  padding: 9px 18px;
+  padding: 9px 22px;
+  border-radius: 999px;
 }
 
 .events-claim:disabled {
   opacity: 0.45;
+}
+
+/* ---- 空态 ---- */
+.events-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 26px 18px;
+  text-align: center;
+}
+
+.events-empty img {
+  width: 46px;
+  height: 46px;
+  opacity: 0.85;
+}
+
+.events-empty-title {
+  font-size: 16px;
+  color: #23404f;
+}
+
+.events-empty-text {
+  margin: 0;
+  font-size: 12px;
+  color: #5f7d8c;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .checkin-chip.is-today,
+  .mission-claim {
+    animation: none;
+  }
+
+  .mission-fill {
+    transition: none;
+  }
 }

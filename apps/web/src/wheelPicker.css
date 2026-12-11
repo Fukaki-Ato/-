@@ -1,0 +1,301 @@
+/* 挑战奖池轮盘 ·「海岛市集手绘木轮盘」：
+   焦糖木环 + 金铆钉跑马灯 + 奶油/浅珊瑚双漆面扇格（大奖格珊瑚强调）；
+   中心米白钮珊瑚描边；指针砸落回弹、中奖格脉冲、结果弹窗回弹。
+   reduced-motion 下全部直接到位。 */
+.event-wheel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+}
+
+/* ---- 舞台：木环盘面 + 指针 + 中心按钮 同心叠加 ---- */
+.wheel-stage {
+  position: relative;
+  width: min(336px, 100%);
+  aspect-ratio: 1;
+  margin: 0 auto;
+  user-select: none;
+  filter: drop-shadow(0 10px 18px #684d2c2e);
+}
+
+.wheel-disc {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  transition: transform 4.4s cubic-bezier(0.12, 0.8, 0.08, 1);
+  will-change: transform;
+}
+
+.wheel-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* 漆面扇格：奶油 / 浅珊瑚交替，白描边分隔；大奖格珊瑚强调 */
+.wheel-segment {
+  stroke: #fff;
+  stroke-width: 1.6;
+}
+
+.wheel-segment.is-cream {
+  fill: #fff6e0;
+}
+
+.wheel-segment.is-peach {
+  fill: #ffe8d4;
+}
+
+.wheel-segment.is-grand {
+  fill: #ffd6c2;
+}
+
+/* 已抽走的格子：整格降饱和盖章 */
+.wheel-segment.is-claimed {
+  fill: #ece9e2;
+  filter: saturate(0);
+}
+
+.wheel-label.is-claimed {
+  opacity: 0.4;
+  filter: saturate(0);
+}
+
+/* 中奖格：描边脉冲两下（停格视线引导） */
+.wheel-segment.is-won {
+  animation: wheel-won-pulse 0.7s ease-in-out 2;
+}
+
+@keyframes wheel-won-pulse {
+
+  0%,
+  100% {
+    filter: brightness(1);
+  }
+
+  50% {
+    filter: brightness(1.18) saturate(1.25);
+  }
+}
+
+.wheel-label text {
+  font-size: 8px;
+  font-weight: 800;
+  fill: #4a5f6e;
+  paint-order: stroke;
+  stroke: #fffdf6e0;
+  stroke-width: 2.6px;
+}
+
+.wheel-label.is-grand text {
+  fill: #c2502e;
+}
+
+/* 铆钉灯：呼吸微亮；旋转时按奇偶两组跑马交替 */
+.wheel-bulb {
+  animation: wheel-bulb-breathe 3s ease-in-out infinite;
+}
+
+.wheel-stage.is-spinning .wheel-bulb {
+  animation-duration: 0.42s;
+}
+
+.wheel-bulb[data-lamp='1'] {
+  animation-delay: 0.21s;
+}
+
+.wheel-stage.is-spinning .wheel-bulb[data-lamp='1'] {
+  animation-delay: 0.21s;
+}
+
+@keyframes wheel-bulb-breathe {
+
+  0%,
+  100% {
+    opacity: 0.75;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+/* ---- 中心按钮：米白圆钮 + 珊瑚描边，按下回弹（咔嗒手感） ---- */
+.wheel-center {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 30%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 3px solid #e05543;
+  background: #fff9e9;
+  color: #c2502e;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  cursor: pointer;
+  box-shadow: 0 0 0 5px #fff9e9, 0 0 0 6.5px #e0a35588, 0 6px 14px #684d2c33;
+  transition: transform 0.18s cubic-bezier(0.35, 1.6, 0.4, 1), box-shadow 0.18s ease;
+}
+
+.wheel-center:hover:not(:disabled) {
+  transform: translate(-50%, -50%) translateY(-2px);
+}
+
+.wheel-center:active:not(:disabled) {
+  transform: translate(-50%, -50%) scale(0.94);
+  box-shadow: 0 0 0 5px #fff9e9, 0 0 0 6.5px #e0a35588;
+}
+
+.wheel-center:disabled {
+  filter: saturate(0.35);
+  opacity: 0.75;
+  cursor: default;
+}
+
+.wheel-center-label {
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.wheel-center-count {
+  font-size: 10px;
+  font-weight: 700;
+  color: #5f7d8c;
+}
+
+/* ---- 顶部指针：精致水滴（高光 + 铆钉圆头），停格砸落回弹 ---- */
+.wheel-pointer {
+  position: absolute;
+  left: 50%;
+  top: -10px;
+  transform: translateX(-50%);
+  width: 30px;
+  filter: drop-shadow(0 3px 3px #684d2c55);
+  z-index: 2;
+}
+
+.wheel-pointer svg {
+  display: block;
+  width: 100%;
+}
+
+.wheel-pointer.is-hit {
+  animation: wheel-pointer-hit 0.52s cubic-bezier(0.3, 1.8, 0.4, 1);
+}
+
+@keyframes wheel-pointer-hit {
+
+  0% {
+    transform: translateX(-50%) translateY(-7px) rotate(0deg);
+  }
+
+  40% {
+    transform: translateX(-50%) translateY(4px) rotate(-7deg);
+  }
+
+  100% {
+    transform: translateX(-50%) translateY(0) rotate(0deg);
+  }
+}
+
+.wheel-foot {
+  margin: 0;
+  font-size: 12px;
+  color: #5f7d8c;
+  text-align: center;
+}
+
+/* ---- 结果弹窗：米白卡 + 大图标 + 回弹弹出 ---- */
+.wheel-result-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: #23404f66;
+  backdrop-filter: blur(2px);
+}
+
+.wheel-result-overlay.is-open {
+  display: flex;
+}
+
+.wheel-result-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 24px 34px;
+  border-radius: 18px;
+  background: #fff9e9;
+  border: 3px solid #f2b45c;
+  box-shadow: 0 10px 30px #23404f44;
+  animation: wheel-result-pop 0.45s cubic-bezier(0.3, 1.6, 0.4, 1);
+}
+
+@keyframes wheel-result-pop {
+  from {
+    transform: scale(0.82);
+    opacity: 0;
+  }
+
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.wheel-result-title {
+  font-size: 18px;
+  color: #e05543;
+}
+
+.wheel-result-icon img {
+  width: 46px;
+  height: 46px;
+}
+
+.wheel-result-reward {
+  margin: 0;
+  font-size: 23px;
+  font-weight: 800;
+  color: #23404f;
+}
+
+.wheel-result-note {
+  margin: 0;
+  font-size: 12px;
+  color: #5f7d8c;
+}
+
+.wheel-result-btn {
+  margin-top: 6px;
+  font-size: 14px;
+  padding: 8px 28px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #f2b45c, #e05543);
+  color: #fff;
+  border: none;
+  box-shadow: 0 2px 0 #c2502e55;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .wheel-disc {
+    transition: none;
+  }
+
+  .wheel-bulb,
+  .wheel-pointer.is-hit,
+  .wheel-result-card,
+  .wheel-segment.is-won {
+    animation: none;
+  }
+}

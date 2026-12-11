@@ -92,12 +92,11 @@ function updatePeriodProgress(store, userId, period, periodId, metrics, characte
 
 export class MissionService {
   constructor({ store, content, now = Date.now, limits = {}, minRunSeconds, replaySource, legacyRuleset,
-    trustedReplayRuntimeHashes = [], achievements = null }) {
-    this.store = store;
-    this.content = content;
+    trustedReplayRuntimeHashes = [], achievements = null, events = null }) {
+    this.store = store; this.content = content;
     this.now = now;
     this.limits = { ...DEFAULT_LIMITS, ...limits };
-    this.achievements = achievements;
+    this.achievements = achievements; this.events = events;
     this.activeReplays = 0;
     const config = content.economy?.params?.missions;
     validateMissionConfig(config);
@@ -263,8 +262,9 @@ export class MissionService {
           const playedCount = replay.summary.charId ? this.store.addWeeklyCharacter(userId, current.weekly.periodId, replay.summary.charId) : 0;
           updatePeriodProgress(this.store, userId, 'weekly', current.weekly.periodId, metrics, playedCount);
         }
-        // 成就终身进度与任务进度同一事务结算：validRun 门槛（死亡收尾+最短局）与任务同口径
+        // 成就/活动进度与任务进度同一事务结算：validRun 门槛（死亡收尾+最短局）与任务同口径
         this.achievements?.applyRunMetrics(userId, metrics);
+        this.events?.applyRunMetrics(userId, metrics, finishedAt);
       }
       if (this.store.markRunFinished(runId, finishedAt, payloadHash, validRun) !== 1) throw new ApiError(409, '跑酷记录已被处理');
     });
