@@ -85,7 +85,7 @@ export function createRunnerScene(
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(sky.baseColor);
   scene.fog = new THREE.Fog(fogColor, FOG_NEAR, FOG_FAR);
-  const rig0 = camTargets(0, false);
+  const rig0 = camTargets(0, false, 1, 0, scenery);
   const camera = new THREE.PerspectiveCamera(rig0.fov, width / height, 0.1, 160);
   camera.position.set(0, rig0.camY, rig0.camZ);
   camera.lookAt(0, rig0.lookY, LOOK_AHEAD_Z);
@@ -152,7 +152,7 @@ export function createRunnerScene(
       alerts.consume(ev);
       if (ev.type === 'coin') fireAtPlayer();
       else if (ev.type === 'helmetSave') { fireAtPlayer(); shakeT = 0.2; } // 头盔挡刀是关键时刻，给一次反馈
-      else if (ev.type === 'hit') shakeT = 0.25;
+      else if (ev.type === 'hit') { shakeT = ev.kind === 'stumble' ? 0.38 : 0.25; if (ev.kind === 'stumble') fireAtPlayer(0xffb65c); }
       else if (ev.type === 'death') { endTimer = 0; cb.onDeath?.(); if (ev.lane !== undefined && ev.worldZ !== undefined) lightning.strike(ev.lane, ev.worldZ, laneWidth); } // 闪电圈致死：雷电落到致死点（普通致死无位置字段，不触发）
       // 施放技能：爆点 + 轻微震屏，拖尾/光环等完整表现在 M4 T4.4
       else if (ev.type === 'cast') { fireAtPlayer(); shakeT = 0.12; cb.onCast?.(); }
@@ -206,7 +206,7 @@ export function createRunnerScene(
     track.setFlash(flash, flashTint);
     // B-7 镜头滚转过渡：flip 事件置向，FLIP_ROLL_S 内 roll 0↔π（dt 累计、确定性；到端点停表，常态帧零开销）
     if (rollDir !== 0) { rollK += rollDir * dt / FLIP_ROLL_S; if (rollK <= 0 || rollK >= 1) { rollK = rollK <= 0 ? 0 : 1; rollDir = 0; } }
-    const rig = camTargets(s.y, airborne, s.flip, s.ceilH); // B-7：flip=-1 时机位/注视点按天花板平面镜像（相机落下方仰视）
+    const rig = camTargets(s.y, airborne, s.flip, s.ceilH, scenery); // B-7：flip=-1 时机位/注视点按天花板平面镜像（相机落下方仰视）
     camX += (s.x - camX) * CAM_FOLLOW;
     camY += (rig.camY - camY) * CAM_FOLLOW;
     lookY += (rig.lookY - lookY) * CAM_FOLLOW;
@@ -272,7 +272,7 @@ export function createRunnerScene(
   raf = adapter.requestFrame(tick);
 
   if (cb.debug) installRunProbe(sim, () => ({ x: +camX.toFixed(2), y: +camY.toFixed(2) }), bursts,
-    () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles }), coinField);
+    () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles }), coinField, scene, camera);
 
   // 只销毁本局资源：不销毁主画布/GL 上下文（wx 屏幕画布不可重建，S10 D1 跨局复用）。
   function dispose() {

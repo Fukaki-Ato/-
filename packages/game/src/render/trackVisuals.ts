@@ -165,9 +165,11 @@ export function createTrackVisuals(scene: THREE.Scene, laneWidth: number, colors
   const horizonBase = new THREE.Color(horizon);
 
   const groundTex = makeGroundTexture();
-  groundTex.repeat.set(60 / GROUND_TILE_M, 240 / GROUND_TILE_M);
+  // 城市脉动的侧景下面是开放剖面：通用 60m 地面会把站厅/站台整块盖住，只铺赛道与路肩。
+  const groundWidth = scenery === 'cutaway' ? roadWidth + 1.2 : 60;
+  groundTex.repeat.set(groundWidth / GROUND_TILE_M, 240 / GROUND_TILE_M);
   const ground = new THREE.Mesh(
-    new THREE.PlaneGeometry(60, 240, 1, deep ? 48 : 1),
+    new THREE.PlaneGeometry(groundWidth, 240, 1, deep ? 48 : 1),
     new THREE.MeshStandardMaterial({ map: groundTex, color: new THREE.Color(colors.groundColor ?? '#E3CFA4'), roughness: 0.95 })
   );
   ground.rotation.x = -Math.PI / 2; ground.position.set(0, -0.02, -100); scene.add(ground);
@@ -230,13 +232,15 @@ export function createTrackVisuals(scene: THREE.Scene, laneWidth: number, colors
     m.position.set(side * (roadWidth / 2 + 0.25), 0.34, -100); scene.add(m);
   }
 
-  // 流动虚线：每车道 16 段，随距离循环滚动，制造速度感
-  const dashGeo = new THREE.PlaneGeometry(0.5, 0.07);
-  const dashMat = new THREE.MeshBasicMaterial({ color: 0x40598c, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending });
+  // 流动虚线：城市主题用更细长的近景标线，提高单位距离内的掠过频率与可读性。
+  const cutawayDash = scenery === 'cutaway';
+  const dashGeo = new THREE.PlaneGeometry(cutawayDash ? 0.12 : 0.5, cutawayDash ? 2.6 : 0.07);
+  const dashMat = new THREE.MeshBasicMaterial({ color: cutawayDash ? 0x9fdcff : 0x40598c, transparent: true, opacity: cutawayDash ? 0.62 : 0.9, blending: THREE.AdditiveBlending });
   const dashes: THREE.Mesh[] = [];
-  for (const lane of [-1, 0, 1]) for (let i = 0; i < 16; i++) {
+  const dashCount = cutawayDash ? 24 : 16, dashGap = cutawayDash ? 8 : 12;
+  for (const lane of [-1, 0, 1]) for (let i = 0; i < dashCount; i++) {
     const d = new THREE.Mesh(dashGeo, dashMat);
-    d.rotation.x = -Math.PI / 2; d.position.set(lane * laneWidth, 0.014, -190 + i * 12); scene.add(d); dashes.push(d);
+    d.rotation.x = -Math.PI / 2; d.position.set(lane * laneWidth, 0.014, -190 + i * dashGap); scene.add(d); dashes.push(d);
   }
 
   // 雷脊假弯道：地面/路面/车道线/虚线/护栏全部注入（倒影条带已在其分支注入）——这是「弯带」的

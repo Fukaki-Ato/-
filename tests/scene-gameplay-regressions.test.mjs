@@ -20,7 +20,7 @@ function blank() {
 
 test('默认/海滨/渔港等普通主题过 600m 不翻转，图书馆才启用反重力', () => {
   const content = blank();
-  for (const themeId of [undefined, 'theme_seaside_day', 'theme_dusk_harbor', 'theme_rain_konbini', 'theme_stormspire', 'theme_forgeheart', 'theme_library']) {
+  for (const themeId of [undefined, 'theme_seaside_day', 'theme_dusk_harbor', 'theme_rain_konbini', 'theme_stormspire', 'theme_forgeheart', 'theme_library', 'theme_city_cutaway']) {
     const sim = new RunnerSim(content, 42, undefined, false, [], themeId);
     sim.state.distance = 560; sim.gen.genZ = 560;
     let flipped = false;

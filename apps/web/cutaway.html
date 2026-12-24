@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#05070b">
+  <title>地下脉搏 · 城市剖面微缩景观</title>
+</head>
+<body>
+  <canvas id="scene" aria-label="可交互的城市街区与地下地铁剖面三维场景"></canvas>
+  <div class="hud">
+    <header class="masthead">
+      <div>
+        <div class="eyebrow">Procedural Diorama / 01</div>
+        <h1>地下脉搏</h1>
+        <p class="subtitle">A city block, awake above and below</p>
+      </div>
+      <div class="live"><span class="live-dot"></span><span id="clock">23:48:00</span></div>
+    </header>
+    <aside class="legend" aria-label="场景层级">
+      <div class="legend-item" style="--layer-color:#ffd29a"><span>街道</span><span>+5.4m</span></div>
+      <div class="legend-item" style="--layer-color:#9fdcff"><span>站厅</span><span>+1.0m</span></div>
+      <div class="legend-item" style="--layer-color:#74c9ff"><span>站台</span><span>−3.0m</span></div>
+      <div class="legend-item" style="--layer-color:#547fa0"><span>二号线</span><span>−7.0m</span></div>
+    </aside>
+    <footer class="footer">
+      <div class="controls-hint">
+        <strong>拖动</strong> 旋转 360° · <strong>滚轮 / 双指</strong> 缩放<br>
+        停止操作 3 秒后恢复缓慢自动环绕
+      </div>
+      <div class="actions">
+        <button id="pause-button" type="button" aria-pressed="false">暂停城市</button>
+        <button id="orbit-button" type="button" aria-pressed="true">自动环绕：开</button>
+        <button id="reset-button" type="button">重置视角</button>
+      </div>
+    </footer>
+  </div>
+  <div id="loading"><strong>正在唤醒城市</strong><span>生成街区、地铁与运行时间轴…</span></div>
+  <script type="module" src="/src/cityCutaway/main.ts"></script>
+</body>
+</html>

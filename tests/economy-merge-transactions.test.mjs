@@ -121,11 +121,11 @@ test('ten shipped characters remain free; their shards are retained for upgrades
   assert.equal(characterLevel(f.wallet, 'char_ama'), 2);
 });
 
-test('only explicitly priced non-default scenes are gated; seven scenes and grandfathered selections remain usable', () => {
+test('only explicitly priced non-default scenes are gated; eight scenes and grandfathered selections remain usable', () => {
   const f = fixture({ [THEME_KEY]: 'theme_rain_konbini' });
-  assert.equal(content.themes.items.length, 7);
+  assert.equal(content.themes.items.length, 8);
   assert.deepEqual(content.themes.items.filter(theme => theme.price).map(theme => theme.id),
-    ['theme_seaside_day', 'theme_rain_konbini', 'theme_dusk_harbor']);
+    ['theme_seaside_day', 'theme_rain_konbini', 'theme_dusk_harbor', 'theme_city_cutaway']);
   assert.equal(isThemeUnlocked(f.wallet, 'theme_rain_konbini', content), true);
   assert.equal(isThemeUnlocked(f.wallet, 'theme_seaside_day', content), true);
   assert.equal(isThemeUnlocked(f.wallet, 'theme_dusk_harbor', content), false);

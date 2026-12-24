@@ -29,9 +29,11 @@ export const VACUUM_RANGE_M = 60;
 
 export type SimAction = 'jump' | 'slide' | 'laneL' | 'laneR' | 'skill';
 export type SimEvent =
-  | { type: 'coin' } | { type: 'hit' } | { type: 'protected' } | { type: 'nearMiss' }
-  /** death 只表示不可复活的终局；可带闪电圈致死位置，供渲染层绘制雷电 */
-  | { type: 'death'; lane?: number; worldZ?: number }
+  | { type: 'coin' } | { type: 'hit'; kind?: 'stumble'; lane?: number; worldZ?: number } | { type: 'protected' } | { type: 'nearMiss' }
+  /** 城市路口：行人红灯横穿 / 车流绿灯起步，供横幅与音效预警告 */
+  | { type: 'traffic'; role: 'walker' | 'car'; lane: number; worldZ: number }
+  /** death 只表示不可复活的终局；cause=fall 表示坠入未盖井盖 */
+  | { type: 'death'; cause?: 'fall'; lane?: number; worldZ?: number }
   | { type: 'pickup'; itemRef: string } | { type: 'helmetSave' }
   | { type: 'cast'; skillRef: string } | { type: 'shieldBreak'; layers: number } | { type: 'boardBreak' }
   /** slideGuard：下滑护体消耗一次（曼波滑行穿过小型障碍），带剩余次数 */

@@ -91,7 +91,7 @@ export function createLibraryObstacleSkin(scene: THREE.Scene, boxGeo: THREE.Buff
   let seedSeq = 0;
 
   /** 按类别写皮肤实例；ox/z/sinkY（横摆位/相对深度/软清除下沉量）由 entityLayers 算好传入 */
-  function emit(o: ObstacleEntity, ox: number, z: number, sinkY: number) {
+  function emit(o: ObstacleEntity, ox: number, z: number, sinkY: number, _t = 0) {
     let s = seedOf.get(o);
     if (s === undefined) { s = ++seedSeq * 17.31 + (o.lane + 1) * 5.77; seedOf.set(o, s); }
     switch (o.cls) {

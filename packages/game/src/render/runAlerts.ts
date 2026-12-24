@@ -15,6 +15,9 @@ export function createRunAlerts() {
       } else if (ev.type === 'coinRain') {
         duration = 1.2;
         transient = { text: '金币雨即将到来', urgency: 5, fx: 0.6 };
+      } else if (ev.type === 'traffic') {
+        duration = 1.4;
+        transient = { text: ev.role === 'walker' ? '红灯 · 行人横穿' : '绿灯 · 注意来车', urgency: ev.role === 'walker' ? 3 : 2, fx: 0.8 };
       } else return;
       remaining = duration;
     },

@@ -14,6 +14,14 @@ npm run dev
 
 本地开发地址：`http://127.0.0.1:8767`。工作约定见 [AGENTS.md](AGENTS.md)，环境细节见 [开发说明](docs/development.md)。
 
+纯代码生成的城市剖面微缩景观（街道、地铁站、双线路与交互相机）使用独立入口：
+
+```bash
+npm run dev:cutaway
+```
+
+启动后打开 `http://127.0.0.1:8767/cutaway.html`；生产构建会同时产出 `index.html` 与 `cutaway.html`。
+
 | 命令 | 用途 |
 | --- | --- |
 | `npm run build` / `npm run watch` | 编译全部 TS 项目引用并构建独立任务回放包 / 持续编译 TS |
