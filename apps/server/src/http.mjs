@@ -7,6 +7,7 @@ import { ApiError } from './errors.mjs';
 import { loadMissionContent } from './content.mjs';
 import { MissionService } from './mission-service.mjs';
 import { AchievementService } from './achievement-service.mjs';
+import { EventService } from './event-service.mjs';
 import { MissionStore } from './store.mjs';
 import { fileURLToPath } from 'node:url';
 import { isIP } from 'node:net';
@@ -143,11 +144,12 @@ export function createMissionHttpServer(options = {}) {
   const trustedProxy = options.trustedProxy ?? process.env.TRUSTED_PROXY_IP;
   if (trustedProxy && !isIP(trustedProxy)) throw new Error('TRUSTED_PROXY_IP must be one exact proxy IP address');
   const store = new MissionStore(options.dbPath ?? process.env.MISSIONS_DB_PATH ?? fileURLToPath(new URL('../data/missions.sqlite', import.meta.url)));
-  let service, achievements;
+  let service, achievements, events;
   try {
     const content = options.content ?? loadMissionContent();
     achievements = new AchievementService({ store, content, now });
-    service = new MissionService({ store, content, now, limits, minRunSeconds: options.minRunSeconds, achievements,
+    events = new EventService({ store, content, now });
+    service = new MissionService({ store, content, now, limits, minRunSeconds: options.minRunSeconds, achievements, events,
       replaySource: options.replaySource, legacyRuleset: options.legacyRuleset,
       trustedReplayRuntimeHashes: options.trustedReplayRuntimeHashes ?? (process.env.TRUSTED_REPLAY_RUNTIME_HASHES ?? '').split(',').map(value => value.trim()).filter(Boolean) });
   } catch (error) { store.close(); throw error; }
@@ -241,7 +243,28 @@ export function createMissionHttpServer(options = {}) {
         sendJson(response, 200, achievements.claim(userId, body));
         return;
       }
+      // 活动端点与成就端点同构：同一鉴权/限流/同源/body 三件套
+      if (pathname === '/api/events' && request.method === 'GET') {
+        const userId = authenticate(request);
+        sendJson(response, 200, events.snapshot(userId));
+        return;
+      }
+      if (pathname === '/api/events/claim' && request.method === 'POST') {
+        const userId = authenticate(request);
+        const body = await readJson(request, limits.bodyBytes);
+        assertKeys(body, ['eventId', 'missionId']);
+        sendJson(response, 200, events.claim(userId, body));
+        return;
+      }
+      if (pathname === '/api/events/draw' && request.method === 'POST') {
+        const userId = authenticate(request);
+        const body = await readJson(request, limits.bodyBytes);
+        assertKeys(body, ['eventId']);
+        sendJson(response, 200, events.draw(userId, body));
+        return;
+      }
       if (pathname.startsWith('/api/missions/')) throw new ApiError(404, '找不到该任务接口');
+      if (pathname.startsWith('/api/events/')) throw new ApiError(404, '找不到该活动接口');
       throw new ApiError(404, '找不到该接口');
     } catch (error) {
       if (error instanceof ApiError) { sendJson(response, error.status, { error: error.message }); return; }

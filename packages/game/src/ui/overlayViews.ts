@@ -7,10 +7,11 @@
  */
 import type { GameContent } from '@tr/game/core/config/configTypes.js';
 import type {
-  AchievementsActions, AchievementsPageView, BootHandle, CharacterSelectPageActions, EventsActions,
+  AchievementsActions, AchievementsPageView, BootHandle, CharacterSelectPageActions,
   GameViews, HudHandle, ResultActions, RunSummary, SelectActions, SelectExtras, SettingsActions,
   ShopActions, StartActions, StartHandle, VolumeSettings,
 } from '../flow/views.js';
+import type { EventsActions } from '../flow/eventViews.js';
 import type { ChestActions } from '../flow/chest.js';
 import { DEFAULT_MUSIC_VOLUME, DEFAULT_SFX_VOLUME } from '../core/audio/audioDirector.js';
 import type { EntryMethod } from '../flow/session.js';

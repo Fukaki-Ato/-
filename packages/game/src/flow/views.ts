@@ -11,8 +11,8 @@ import type { RunCallbacks } from '@tr/game/render/runnerScene.js';
 import type { EntryMethod } from './session.js';
 import type { LeaderboardService, RankingFeedback } from './leaderboard.js';
 import type { FirstCoinStats } from '../core/sim/firstCoinRecord.js';
-import type { SignInState } from './signIn.js';
 import type { ChestActions } from './chest.js';
+import type { EventsActions } from './eventViews.js';
 
 /** 结算摘要（与 core RunnerSim.summary() 同源）；charName 由 mainFlow 查 characters 配置补入，供结果页显示 */
 export type RunSummary = ReturnType<RunnerSim['summary']> & {
@@ -163,13 +163,6 @@ export interface ShopActions {
   /** 角色本体卡（可选）：解锁快照/直接解锁（coin/key 型） */
   characterCardState?(charId: string): CharacterCardView | null;
   onUnlockCharacter?(charId: string): BuyResult;
-}
-
-/** 活动页动作（签到等）：state() 每次取最新签到视图（领取后由视图自查刷新） */
-export interface EventsActions {
-  onBack(): void;
-  onClaim(): BuyResult;
-  state(): SignInState | null;
 }
 
 /** 成就页单行进度（场景层合并服务端快照与本机 totals 后传入；视图不碰存储/API） */
