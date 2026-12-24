@@ -8,7 +8,7 @@
 
 1. **静态宿主（web CDN / wx 包）**：客户端 `configLoader` 按 `CONTENT_NAMES`（`configTypes.ts`）加载，缺 `achievements.json` 时 boot 直接失败停在启动页；wx 构建整目录拷贝 `config/` 自动携带。
 2. **服务宿主两处**：任务/成就宿主 `apps/server`（`content.mjs` 的 `CONFIG_NAMES`）与排行榜宿主 `server/`（`tools/replay/runner.mjs → loadContent`，含 `replay-worker.mjs`）共用同一 `CONTENT_NAMES` 清单直读 `config/`。同一份仓库部署两处时，任一处缺文件该进程起不来；成就配置坏了则任务宿主启动即抛（`validateAchievementsConfig`），带病运行不可能发生。
-3. **正式代理**：在现有 vhost 将 `/api/achievements` 及其子路径接到任务服务（默认 `127.0.0.1:8768`），沿用原同源/限流配置，不改变排行榜路由。示例见 `apps/server/nginx-missions.conf`。
+3. **正式代理**：在现有 vhost 将 `/api/achievements` 及其子路径接到任务服务（默认 `127.0.0.1:8768`），沿用原同源/限流配置，不改变排行榜路由。示例见 `apps/server/nginx-missions.conf`。活动中心 `/api/events` 及其子路径（`/api/events/claim`、`/api/events/draw`）与任务、成就同库同会话（共用 `tr_mission_session` 与 `event_progress` 表），部署活动版本时必须一并反代到 8768，不能落入排行榜 8788 或静态路由。
 
 从 `f885409` 升级时，保留原 `rulesets` 表和未结算票据。在确认旧发行包的 `apps/server/dist/replay-runtime.mjs` SHA-256（`4fc606437c820a2fc552802545b39c0765ae68e61b5a67b78ae8707d7cdba42b`）后，将其追加到 `TRUSTED_REPLAY_RUNTIME_HASHES`，已有可信哈希保留。旧票据依旧使用出票时的主题、装备与回放程序；旧程序未提供的跳跃/分道具拾取指标不补算。部署前在 SQLite 副本验证迁移、原钱包及旧票据，并保留停写后一致性备份。
 
