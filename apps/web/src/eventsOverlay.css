@@ -120,12 +120,26 @@
 
 .checkin-stamp {
   position: absolute;
-  right: 4px;
-  top: 2px;
-  font-size: 13px;
+  right: -4px;
+  top: -9px;
+  padding: 1px 5px;
+  font-size: 10px;
   font-weight: 800;
-  color: #ff826b;
-  transform: rotate(-12deg);
+  line-height: 1.3;
+  color: #fff9e9;
+  background: #ff826b;
+  border-radius: 999px;
+  transform: rotate(8deg);
+  box-shadow: 0 1px 4px rgba(255, 130, 107, 0.35);
+  pointer-events: none;
+}
+
+.checkin-stamp:empty {
+  display: none;
+}
+
+.checkin-chip.is-claimed .checkin-stamp {
+  background: #4aa37a;
 }
 
 .checkin-chip.is-claimed {

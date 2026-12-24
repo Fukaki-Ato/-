@@ -186,7 +186,7 @@ export function buildWheelPicker(
     const remaining = state.totalDraws - state.usedDraws;
     centerCount.textContent = remaining > 0 ? `剩 ${remaining} 券` : '无抽奖券';
     center.disabled = spinning || remaining <= 0;
-    foot.textContent = `已抽走 ${state.prizes.filter(p => p.claimed).length} / ${state.prizes.length} 个奖励 · 剩余抽奖 ${remaining} 次`;
+    foot.textContent = `已抽走 ${state.prizes.filter(p => p.claimed).length} / ${state.prizes.length} 个奖励 · 剩余抽奖券 ${remaining} 张`;
     for (const node of svg.querySelectorAll('.wheel-segment, .wheel-label')) {
       const prize = state.prizes.find(p => p.id === (node as HTMLElement).dataset.prizeId);
       node.classList.toggle('is-claimed', prize?.claimed === true);
