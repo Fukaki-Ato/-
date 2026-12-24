@@ -64,10 +64,16 @@ export const shopListingBadgeText = (listing: ShopListing): string => {
   if (listing.availability === 'coming-soon') return `${category} · ${listing.statusText}`;
   return listing.statusText ?? category;
 };
-export const filterShopCatalog = (catalog: ShopListing[], category: ShopFilterCategory): ShopListing[] =>
-  category === 'scene' ? catalog.filter(listing => listing.categories.includes('scene'))
-    : category === 'special' ? catalog.filter(listing => listing.categories.some(id => id === 'shards' || id === 'skins' || id === 'character'))
-      : catalog.filter(listing => listing.categories.includes(category));
+export const filterShopCatalog = (catalog: ShopListing[], category: ShopFilterCategory): ShopListing[] => {
+  // 玩家可见货架不展示纯配置导览卡（browse）与为云端兼容保留的角色本体 offer（角色由角色卡承载）。
+  // buildShopCatalog 原始目录仍保留全部条目，供配置核查与限购/契约查询。
+  const shelf = catalog.filter(listing => listing.availability !== 'browse'
+    && !listing.id.startsWith('preview_')
+    && !(listing.kind === 'offer' && listing.category === 'character'));
+  return category === 'scene' ? shelf.filter(listing => listing.categories.includes('scene'))
+    : category === 'special' ? shelf.filter(listing => listing.kind === 'shard' || listing.category === 'skins' || listing.kind === 'character')
+      : shelf.filter(listing => listing.categories.includes(category));
+};
 
 export function buildShopCatalog(content: GameContent): ShopListing[] {
   const items = entries(content.items.items);
@@ -125,6 +131,18 @@ export function buildShopCatalog(content: GameContent): ShopListing[] {
         name: entryName(skin, itemId),
         description: `角色涂装 · ${entryName(base, String(skin.baseRef ?? ''))}`,
         status: skin.status,
+        illustration: undefined,
+      };
+    }
+
+    const character = characters.find(candidate => candidate.id === itemId);
+    if (character) {
+      const name = entryName(character, itemId);
+      return {
+        category: 'character' as const,
+        name,
+        description: `角色 · ${name}`,
+        status: character.status,
         illustration: undefined,
       };
     }
